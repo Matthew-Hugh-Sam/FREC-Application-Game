@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Frosh Week Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 30px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .notification {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-style: italic;
+            animation: pulse 0.5s ease-in;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .continue-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .continue-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .ending {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .ending h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎓 Engineering Frosh Week Adventure 🎓</h1>
+        <div id="stats" class="stats"></div>
+        <div id="story" class="story-text"></div>
+        <div id="choices" class="choices"></div>
+    </div>
+
+    <script>
+        const gameState = {
+            stats: [],
+            currentScene: 0
+        };
+
+        const scenes = [
+            {
+                text: "You are a nervous, scared, anxious incoming first-year engineer. Despite your nerves, excitement bubbles within you as engineering orientation week begins. You sit in the gym with your newly introduced group members, trying to remember their names. Suddenly, chaos erupts! Hundreds of purple-painted, kilt-wearing, eng-cut-sporting monsters charge directly at you! Your heart races. One monster approaches and shouts: 'MOSH WITH US, FIRST YEAR!'",
+                choices: [
+                    { text: "Yes - Accept the mosh!", next: 1 },
+                    { text: "No - Politely decline", next: 2 }
+                ]
+            },
+            {
+                text: "Good choice! You mosh like your life depends on it, throwing yourself into the chaos with wild abandon. The purple monster grins approvingly and commands, 'RUN, FIRST YEAR!' You don't need to be told twice and comply immediately.",
+                notification: null,
+                continue: 3
+            },
+            {
+                text: "'You'll learn the joys of the mosh soon, first year!' the purple monster says with a knowing smile. They ensure you're comfortable with all the chaos, patiently guiding you through the mayhem, and then help you catch up with the rest of your group who have already started running down the street.",
+                notification: null,
+                continue: 3
+            },
+            {
+                text: "You run with all your heart until you arrive at a mysterious, gargantuan tree. The monsters command you to stop. As you catch your breath, they introduce themselves. They're not monsters at all—they're your lovely FRECs (Frosh Reps/Coordinators) who are here to make your orientation experience amazing! Your FRECs show you their mystic, ritualistic tradition which you must partake in when comfortable and commanded.",
+                notification: "⚡ New debuff acquired: SIZZLE!!!!",
+                continue: 4
+            },
+            {
+                text: "You are guided on your way to receive the legendary, the epic, the stylish... your very own ENGCUT! The clippers buzz with anticipation. What style will you choose?",
+                choices: [
+                    { text: "Pineapple - Stand tall and proud!", next: 5, cosmetic: "Pineapple" },
+                    { text: "Tricolour - Three times the style!", next: 5, cosmetic: "Tricolour" },
+                    { text: "Mohawk - Classic rebellion!", next: 5, cosmetic: "Mohawk" }
+                ]
+            },
+            {
+                text: "You admire your fresh ENGCUT in the mirror! Looking around, you see all your cool orientation group members' ENGCUTS. You particularly notice your friend's green one with leaves woven into her hair and think, 'Wow, I wish I had seen that option!' Time passes, and you're getting along great with your orientation group. You love your FRECs and couldn't imagine having a better group... until now.",
+                notification: "👥 Nurses Unlocked! New party members have joined your group.",
+                continue: 6
+            },
+            {
+                text: "MISSION: Build your ThunderMug and protect your nurses from the ThunderSludge! You need cardboard, and you need it fast. How will you gather materials?",
+                choices: [
+                    { text: "Gather cardboard from the dumpster - The eco-friendly approach", next: 7 },
+                    { text: "Steal from other groups - The competitive approach", next: 8 }
+                ]
+            },
+            {
+                text: "Resourceful and kind! You dive into dumpster diving like a true engineer. Unfortunately, on your way back, the best piece you gathered gets stolen by a sneaky rival team. As a resourceful future engineer, you adapt and still manage to make a bangin' ThunderMug with what remains.",
+                notification: null,
+                continue: 9
+            },
+            {
+                text: "Smart, ingenious, yet wicked—you'll make a great engineer! You execute a daring raid on rival groups' supplies and gather lots of premium cardboard. You return victorious and craft an amazing ThunderMug.",
+                notification: null,
+                continue: 9
+            },
+            {
+                text: "MISSION PASSED! You successfully built a ThunderMug, protected your nurses, and got absolutely covered in ThunderSludge. Seriously, it's everywhere. In your hair, in your shoes, places you didn't know existed. Go shower! Good work, first year! Your time of dilly-dallying is over. Now you face your most harrowing challenge yet... HIGHLAND GAMES!",
+                notification: null,
+                continue: 10
+            },
+            {
+                text: "You're thrown (willingly volunteered, of course) into a pit of mud and grime. MISSION: KEEP YOUR SOCKS ON! You battle and fight with everything you've got. You win sock after sock, triumphantly thrusting them out of the arena. But then your fiercest foe arrives. They manage to steal one of your socks! You take back the momentum and steal one of theirs. You toss, you turn, you lunge, you scrap, but nothing works. Eventually, you see an opening—they've left their foot vulnerable to attack! But reaching it means exposing your own sock. Do you take the risk?",
+                choices: [
+                    { text: "Lunge for the sock - Go for glory!", next: 11 },
+                    { text: "Play it safe - Wait for a better opportunity", next: 12 }
+                ]
+            },
+            {
+                text: "You lunge for the sock, going straight for your prize! But before you reach it, your own sock is slipped from your foot. Sometimes the heroic play is too risky. You exit the arena having lost the battle, yet you're a victor in the hearts of many who witnessed your bravery.",
+                notification: null,
+                continue: 13
+            },
+            {
+                text: "You pass up the opportunity and continue to struggle patiently. At long last, your opponent grows winded. You seize the opportunity and steal their sock for your own! Sometimes good things come to those who wait. You emerge from the pit covered in mud, sweat, and tears. The crowd cheers—you've won not only socks but hearts!",
+                notification: null,
+                continue: 13
+            },
+            {
+                text: "You rise at dawn and take up your steed. You travel far and long on a harrowing journey through the land. At last, you see it: the pit deeper than any ocean, the pole taller than any sky, and atop it all, the glorious Tam which sits above everything. This is your prize. This is what you've come to claim. Legend tells that no one person can obtain the Tam alone, but you believe otherwise. You try to climb the pole, but it's just out of reach. Your fellow first years have arrived and offer to help. They wish to share in your glory. Yet they could prove useful... Do you accept their help?",
+                choices: [
+                    { text: "Decline - Climb alone", next: 14 },
+                    { text: "Accept - Work together", next: 15 }
+                ]
+            },
+            {
+                text: "You decline their help. Pride swells in your chest as you climb alone, time and time again. But no matter what you do, you cannot reach that treacherous treasure you so desire. You wallow in defeat and accept the victory of the pole over your own. Sometimes, even engineers need teamwork.",
+                notification: null,
+                continue: 16
+            },
+            {
+                text: "You accept their help! Together, you work as one. You create ring after ring, layer after layer. After hours, days, years... you don't know if it's the exhaustion or the cold getting to you. You lose track of time, of reality, yet you pursue. Eventually, your hard work pays off. You see the summit! You reach out and grab the Tam from its peak. You've done it! You've defeated the pole! Good work, first year! You've conquered the hardest challenge you shall face... until APSC 112.",
+                notification: null,
+                continue: 16
+            },
+            {
+                ending: true
+            }
+        ];
+
+        function addStat(stat) {
+            if (!gameState.stats.includes(stat)) {
+                gameState.stats.push(stat);
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = gameState.stats.map(stat => 
+                `<div class="stat-badge">${stat}</div>`
+            ).join('');
+        }
+
+        function displayScene(sceneIndex) {
+            const scene = scenes[sceneIndex];
+            const storyDiv = document.getElementById('story');
+            const choicesDiv = document.getElementById('choices');
+
+            if (scene.ending) {
+                storyDiv.innerHTML = `
+                    <div class="ending">
+                        <h2>🎉 Congratulations, First Year! 🎉</h2>
+                        <p style="font-size: 1.2em; margin: 20px 0;">You've completed your Engineering Frosh Week adventure!</p>
+                        <p>Thanks for playing!</p>
+                        <button class="restart-btn" onclick="restartGame()">Play Again</button>
+                    </div>
+                `;
+                choicesDiv.innerHTML = '';
+                return;
+            }
+
+            storyDiv.innerHTML = scene.text;
+
+            if (scene.notification) {
+                storyDiv.innerHTML += `<div class="notification">${scene.notification}</div>`;
+            }
+
+            choicesDiv.innerHTML = '';
+
+            if (scene.choices) {
+                scene.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.textContent = choice.text;
+                    btn.onclick = () => {
+                        if (choice.cosmetic) {
+                            addStat(choice.cosmetic);
+                        }
+                        gameState.currentScene = choice.next;
+                        displayScene(choice.next);
+                    };
+                    choicesDiv.appendChild(btn);
+                });
+            } else if (scene.continue !== undefined) {
+                const btn = document.createElement('button');
+                btn.className = 'continue-btn';
+                btn.textContent = 'Continue';
+                btn.onclick = () => {
+                    gameState.currentScene = scene.continue;
+                    displayScene(scene.continue);
+                };
+                choicesDiv.appendChild(btn);
+            }
+        }
+
+        function restartGame() {
+            gameState.stats = [];
+            gameState.currentScene = 0;
+            updateStats();
+            displayScene(0);
+        }
+
+        // Start the game
+        displayScene(0);
+    </script>
+</body>
+</html>
